@@ -1,17 +1,19 @@
 # SRTTU Intake 405
+
 ## University Student Registration and Dormitory Management System
 
 A C++ project developed for the Advanced Programming course at Shahid Rajaee Teacher Training University.
 
-The system is designed to manage the registration, admission, class grouping, and dormitory allocation of new university students.
+The project is developed in four phases. This repository currently contains the Phase 1 implementation: student registration, admission management, section grouping, and major reports through a console interface.
 
 ## Project Information
 
 - **University:** Shahid Rajaee Teacher Training University
 - **Course:** Advanced Programming
 - **Programming Language:** C++
+- **C++ Standard:** C++11
 - **Academic Year:** 1405
-- **Project Version:** Phase 1 (In Progress)
+- **Current Phase:** Phase 1
 
 ## Team Members
 
@@ -20,43 +22,116 @@ The system is designed to manage the registration, admission, class grouping, an
 | Mohammad Shahpasand | 4041231080 |
 | Farzad Hatami | 4041231103 |
 
-## Project Phases
+## Phase 1 Features
 
-The project is developed incrementally in four phases:
+- Student registration and input validation
+- National ID uniqueness validation
+- Major capacity management
+- Student confirmation and rejection
+- Automatic student ID generation
+- Student search and listing
+- Grouping confirmed students into sections
+- Sorting students by rank
+- Major reports, including confirmed student count, average rank, and best rank
+- Exception-based error handling
+- Console-based user interface
 
-| Phase | Description | Status |
-|---|---|---|
-| Phase 1 | Basic OOP concepts, student registration, class grouping, and error handling | In Progress |
-| Phase 2 | Inheritance, polymorphism, dynamic memory management, documents, and dormitories | Not Started |
-| Phase 3 | Templates, sorting, event logging, and CSV file handling | Not Started |
-| Phase 4 | Graphical User Interface using Qt Widgets | Not Started |
+## Phase 1 Design Constraints
+
+The Phase 1 implementation uses the required basic object-oriented programming concepts, including classes, encapsulation, constructors, const member functions, static members, enumerations, operator overloading, and exception handling.
+
+The following topics are outside the scope of Phase 1 and are not implemented in this version:
+
+- Inheritance and polymorphism
+- Dynamic memory allocation using `new` and `delete`
+- Templates
+- Qt or graphical user interfaces
+- File-based data storage
 
 ## Repository Structure
 
-The project will follow this structure:
-
 ```text
 SRTTU_Intake_405/
-├── core/
 ├── console/
-├── gui/
+│   └── main.cpp
+├── core/
+│   ├── Major.h
+│   ├── Major.cpp
+│   ├── Section.h
+│   ├── Section.cpp
+│   ├── Student.h
+│   ├── Student.cpp
+│   ├── UniversityError.h
+│   ├── UniversityError.cpp
+│   ├── UniversitySystem.h
+│   └── UniversitySystem.cpp
 ├── data/
 ├── docs/
+├── gui/
+├── .gitignore
 └── README.md
 ```
 
-## Development Guidelines
-
-- The project is implemented in C++.
-- Each phase extends the previous phase.
-- Object-oriented programming principles are applied throughout development.
-- The core logic is kept separate from the user interface.
-- Code changes are managed through Git and GitHub.
-- Both team members participate in development and testing.
-
 ## Build and Run
 
-Build and execution instructions will be added as the implementation progresses.
+Make sure a C++ compiler with C++11 support, such as `g++`, is installed and available in your terminal.
+
+Run the following command from the repository root directory to compile the project:
+
+```bash
+g++ -std=c++11 -Wall -Wextra -pedantic -Icore console/main.cpp core/Student.cpp core/Major.cpp core/Section.cpp core/UniversityError.cpp core/UniversitySystem.cpp -o SRTTU_Intake
+```
+
+On Windows, run:
+
+```powershell
+.\SRTTU_Intake.exe
+```
+
+On Linux or macOS, run:
+
+```bash
+./SRTTU_Intake
+```
+
+## Task Division
+
+### Mohammad Shahpasand
+
+Responsible for the data model:
+
+- `Student`
+- `Major`
+- `Section`
+- Related operator overloading
+- Independent testing of the data model
+
+### Farzad Hatami
+
+Responsible for system management and console interface:
+
+- `UniversityError`
+- `UniversitySystem`
+- Registration validation
+- Student confirmation and rejection
+- Student ID generation
+- Section grouping and major reports
+- `main.cpp` and console menu
+
+### Joint Responsibilities
+
+- Integration and final review
+- README documentation
+- UML class diagram
+- Final project packaging
+
+## Documentation
+
+The `docs/` directory contains the project's UML class diagram and related documentation.
+
+## Version Control
+
+Git and GitHub are used to manage the source code and development history. Work is organized through feature branches and commits.
 
 ---
 
