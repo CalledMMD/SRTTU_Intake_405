@@ -1,10 +1,9 @@
+
 #include "Person.h"
 
-Person::Person()
-    : nationalId(""),
-      fullName(""),
-      phone("") {
-}
+#include <utility>
+
+Person::Person() = default;
 
 Person::Person(const std::string& nationalId,
                const std::string& fullName,
@@ -38,4 +37,12 @@ void Person::setFullName(const std::string& fullName) {
 
 void Person::setPhone(const std::string& phone) {
     this->phone = phone;
+}
+
+void Person::swap(Person& other) noexcept {
+    using std::swap;
+
+    swap(nationalId, other.nationalId);
+    swap(fullName, other.fullName);
+    swap(phone, other.phone);
 }

@@ -1,3 +1,4 @@
+
 #ifndef PERSON_H
 #define PERSON_H
 
@@ -8,6 +9,9 @@ private:
     std::string nationalId;
     std::string fullName;
     std::string phone;
+
+protected:
+    void swap(Person& other) noexcept;
 
 public:
     Person();

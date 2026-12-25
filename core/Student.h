@@ -40,6 +40,8 @@ public:
             int majorCode);
 
     Student(const Student& other);
+    Student& operator=(const Student& other);
+
     ~Student();
 
     Gender getGender() const;

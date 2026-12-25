@@ -5,6 +5,8 @@
 #include "Diploma.h"
 
 #include <ostream>
+#include <utility>
+#include <typeinfo>
 
 Student::Student()
     : Person(),
@@ -72,6 +74,28 @@ Student::Student(const Student& other)
 
         throw;
     }
+}
+
+Student& Student::operator=(const Student& other) {
+    if (this == &other) {
+        return *this;
+    }
+
+    Student temp(other);
+
+    Person::swap(temp);
+
+    using std::swap;
+
+    swap(gender, temp.gender);
+    swap(rank, temp.rank);
+    swap(majorCode, temp.majorCode);
+    swap(status, temp.status);
+    swap(studentId, temp.studentId);
+    swap(docs[0], temp.docs[0]);
+    swap(docs[1], temp.docs[1]);
+
+    return *this;
 }
 
 Student::~Student() {
