@@ -7,6 +7,7 @@
 #include <ostream>
 #include <utility>
 #include <typeinfo>
+#include <stdexcept>
 
 Student::Student()
     : Person(),
@@ -155,18 +156,53 @@ bool Student::hasDocument(int index) const {
     return getDocument(index) != nullptr;
 }
 
-void Student::setNationalCard(const std::string& cardNumber) {
-    Document* replacement = new NationalCard(cardNumber);
+void Student::setDocument(DocumentType type,
+                          const std::string& cardNumber) {
+    Document* replacement = nullptr;
+    int index = -1;
 
-    delete docs[0];
-    docs[0] = replacement;
+    switch (type) {
+        case DocumentType::NationalCard:
+            replacement = new NationalCard(cardNumber);
+            index = 0;
+            break;
+
+        case DocumentType::Diploma:
+            throw std::invalid_argument(
+                "Diploma requires average and graduation year."
+            );
+
+        default:
+            throw std::invalid_argument("Invalid document type.");
+    }
+
+    delete docs[index];
+    docs[index] = replacement;
 }
 
-void Student::setDiploma(double average, int graduationYear) {
-    Document* replacement = new Diploma(average, graduationYear);
+void Student::setDocument(DocumentType type,
+                          double average,
+                          int graduationYear) {
+    Document* replacement = nullptr;
+    int index = -1;
 
-    delete docs[1];
-    docs[1] = replacement;
+    switch (type) {
+        case DocumentType::NationalCard:
+            throw std::invalid_argument(
+                "NationalCard requires a card number."
+            );
+
+        case DocumentType::Diploma:
+            replacement = new Diploma(average, graduationYear);
+            index = 1;
+            break;
+
+        default:
+            throw std::invalid_argument("Invalid document type.");
+    }
+
+    delete docs[index];
+    docs[index] = replacement;
 }
 
 bool Student::areDocumentsValid() const {

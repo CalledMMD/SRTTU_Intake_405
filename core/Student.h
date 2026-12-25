@@ -19,6 +19,11 @@ enum class Status {
     Rejected
 };
 
+enum class DocumentType {
+    NationalCard,
+    Diploma
+};
+
 class Student : public Person {
 private:
     Gender gender;
@@ -59,8 +64,8 @@ public:
     Document* getDocument(int index) const;
     bool hasDocument(int index) const;
 
-    void setNationalCard(const std::string& cardNumber);
-    void setDiploma(double average, int graduationYear);
+    void setDocument(DocumentType type, const std::string& cardNumber);
+    void setDocument(DocumentType type, double average, int graduationYear);
 
     bool areDocumentsValid() const;
 
