@@ -2,6 +2,9 @@
 #ifndef STUDENT_H
 #define STUDENT_H
 
+#include "Person.h"
+#include "Document.h"
+
 #include <string>
 #include <iosfwd>
 
@@ -16,19 +19,22 @@ enum class Status {
     Rejected
 };
 
-class Student {
+enum class DocumentType {
+    NationalCard,
+    Diploma
+};
+
+class Student : public Person {
 private:
-    std::string nationalId;
-    std::string fullName;
     Gender gender;
-    std::string phone;
     int rank;
     int majorCode;
     Status status;
     std::string studentId;
 
+    Document* docs[2];
+
 public:
-    // Constructors
     Student();
 
     Student(const std::string& nationalId,
@@ -38,31 +44,37 @@ public:
             int rank,
             int majorCode);
 
-    // Getters
-    std::string getNationalId() const;
-    std::string getFullName() const;
+    Student(const Student& other);
+    Student& operator=(const Student& other);
+
+    ~Student();
+
     Gender getGender() const;
-    std::string getPhone() const;
     int getRank() const;
     int getMajorCode() const;
     Status getStatus() const;
     std::string getStudentId() const;
 
-    // Setters
-    void setNationalId(const std::string& nationalId);
-    void setFullName(const std::string& fullName);
     void setGender(Gender gender);
-    void setPhone(const std::string& phone);
     void setRank(int rank);
     void setMajorCode(int majorCode);
     void setStatus(Status status);
     void setStudentId(const std::string& studentId);
 
-    // Operators
+    Document* getDocument(int index) const;
+    bool hasDocument(int index) const;
+
+    void setDocument(DocumentType type, const std::string& cardNumber);
+    void setDocument(DocumentType type, double average, int graduationYear);
+
+    bool areDocumentsValid() const;
+
+    std::string getRole() const override;
+
     bool operator==(const Student& other) const;
     bool operator<(const Student& other) const;
 
-    friend std::ostream& operator<<(std::ostream& out,
+    friend std::ostream& operator<<(std::ostream& os,
                                     const Student& student);
 };
 

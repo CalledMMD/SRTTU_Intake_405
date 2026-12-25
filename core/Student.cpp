@@ -1,52 +1,111 @@
 
 #include "Student.h"
 
-#include <iostream>
+#include "NationalCard.h"
+#include "Diploma.h"
 
-// Default constructor
+#include <ostream>
+#include <utility>
+#include <typeinfo>
+#include <stdexcept>
+
 Student::Student()
-    : nationalId(""),
-      fullName(""),
+    : Person(),
       gender(Gender::M),
-      phone(""),
       rank(0),
       majorCode(0),
       status(Status::Registered),
-      studentId("") {
+      studentId(""),
+      docs{nullptr, nullptr} {
 }
 
-// Parameterized constructor
 Student::Student(const std::string& nationalId,
                  const std::string& fullName,
                  Gender gender,
                  const std::string& phone,
                  int rank,
                  int majorCode)
-    : nationalId(nationalId),
-      fullName(fullName),
+    : Person(nationalId, fullName, phone),
       gender(gender),
-      phone(phone),
       rank(rank),
       majorCode(majorCode),
       status(Status::Registered),
-      studentId("") {
+      studentId(""),
+      docs{nullptr, nullptr} {
 }
 
-// Getters
-std::string Student::getNationalId() const {
-    return nationalId;
+Student::Student(const Student& other)
+    : Person(other),
+      gender(other.gender),
+      rank(other.rank),
+      majorCode(other.majorCode),
+      status(other.status),
+      studentId(other.studentId),
+      docs{nullptr, nullptr} {
+
+    try {
+        if (other.docs[0] != nullptr) {
+            const NationalCard* card =
+                dynamic_cast<const NationalCard*>(other.docs[0]);
+
+            if (card == nullptr) {
+                throw std::bad_cast();
+            }
+
+            docs[0] = new NationalCard(*card);
+        }
+
+        if (other.docs[1] != nullptr) {
+            const Diploma* diploma =
+                dynamic_cast<const Diploma*>(other.docs[1]);
+
+            if (diploma == nullptr) {
+                throw std::bad_cast();
+            }
+
+            docs[1] = new Diploma(*diploma);
+        }
+    }
+    catch (...) {
+        delete docs[0];
+        delete docs[1];
+
+        docs[0] = nullptr;
+        docs[1] = nullptr;
+
+        throw;
+    }
 }
 
-std::string Student::getFullName() const {
-    return fullName;
+Student& Student::operator=(const Student& other) {
+    if (this == &other) {
+        return *this;
+    }
+
+    Student temp(other);
+
+    Person::swap(temp);
+
+    using std::swap;
+
+    swap(gender, temp.gender);
+    swap(rank, temp.rank);
+    swap(majorCode, temp.majorCode);
+    swap(status, temp.status);
+    swap(studentId, temp.studentId);
+    swap(docs[0], temp.docs[0]);
+    swap(docs[1], temp.docs[1]);
+
+    return *this;
+}
+
+Student::~Student() {
+    delete docs[0];
+    delete docs[1];
 }
 
 Gender Student::getGender() const {
     return gender;
-}
-
-std::string Student::getPhone() const {
-    return phone;
 }
 
 int Student::getRank() const {
@@ -65,21 +124,8 @@ std::string Student::getStudentId() const {
     return studentId;
 }
 
-// Setters
-void Student::setNationalId(const std::string& nationalId) {
-    this->nationalId = nationalId;
-}
-
-void Student::setFullName(const std::string& fullName) {
-    this->fullName = fullName;
-}
-
 void Student::setGender(Gender gender) {
     this->gender = gender;
-}
-
-void Student::setPhone(const std::string& phone) {
-    this->phone = phone;
 }
 
 void Student::setRank(int rank) {
@@ -98,48 +144,113 @@ void Student::setStudentId(const std::string& studentId) {
     this->studentId = studentId;
 }
 
-// Compare students by national ID
-bool Student::operator==(const Student& other) const {
-    return nationalId == other.nationalId;
+Document* Student::getDocument(int index) const {
+    if (index < 0 || index >= 2) {
+        return nullptr;
+    }
+
+    return docs[index];
 }
 
-// Compare students by entrance exam rank
+bool Student::hasDocument(int index) const {
+    return getDocument(index) != nullptr;
+}
+
+void Student::setDocument(DocumentType type,
+                          const std::string& cardNumber) {
+    Document* replacement = nullptr;
+    int index = -1;
+
+    switch (type) {
+        case DocumentType::NationalCard:
+            replacement = new NationalCard(cardNumber);
+            index = 0;
+            break;
+
+        case DocumentType::Diploma:
+            throw std::invalid_argument(
+                "Diploma requires average and graduation year."
+            );
+
+        default:
+            throw std::invalid_argument("Invalid document type.");
+    }
+
+    delete docs[index];
+    docs[index] = replacement;
+}
+
+void Student::setDocument(DocumentType type,
+                          double average,
+                          int graduationYear) {
+    Document* replacement = nullptr;
+    int index = -1;
+
+    switch (type) {
+        case DocumentType::NationalCard:
+            throw std::invalid_argument(
+                "NationalCard requires a card number."
+            );
+
+        case DocumentType::Diploma:
+            replacement = new Diploma(average, graduationYear);
+            index = 1;
+            break;
+
+        default:
+            throw std::invalid_argument("Invalid document type.");
+    }
+
+    delete docs[index];
+    docs[index] = replacement;
+}
+
+bool Student::areDocumentsValid() const {
+    for (int i = 0; i < 2; ++i) {
+        if (docs[i] == nullptr || !docs[i]->isValid(*this)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+std::string Student::getRole() const {
+    return "Student";
+}
+
+bool Student::operator==(const Student& other) const {
+    return getNationalId() == other.getNationalId();
+}
+
 bool Student::operator<(const Student& other) const {
     return rank < other.rank;
 }
 
-// Print student information
-std::ostream& operator<<(std::ostream& out, const Student& student) {
-    std::string genderText =
-        (student.gender == Gender::M) ? "M" : "F";
-
-    std::string statusText;
+std::ostream& operator<<(std::ostream& os,
+                         const Student& student) {
+    os << "Student ID: " << student.studentId << '\n'
+       << "National ID: " << student.getNationalId() << '\n'
+       << "Name: " << student.getFullName() << '\n'
+       << "Gender: "
+       << (student.gender == Gender::M ? "Male" : "Female") << '\n'
+       << "Major Code: " << student.majorCode << '\n'
+       << "Rank: " << student.rank << '\n'
+       << "Status: ";
 
     switch (student.status) {
         case Status::Registered:
-            statusText = "Registered";
+            os << "Registered";
             break;
 
         case Status::Confirmed:
-            statusText = "Confirmed";
+            os << "Confirmed";
             break;
 
         case Status::Rejected:
-            statusText = "Rejected";
+            os << "Rejected";
             break;
     }
 
-    if (student.studentId.empty()) {
-        out << "[--------]";
-    } else {
-        out << "[" << student.studentId << "]";
-    }
-
-    out << " " << student.fullName
-        << " (" << genderText << ")"
-        << " | Major: " << student.majorCode
-        << " | Rank: " << student.rank
-        << " | " << statusText;
-
-    return out;
+    return os;
 }
