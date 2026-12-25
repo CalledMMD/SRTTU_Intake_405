@@ -1,6 +1,9 @@
 
 #include "Student.h"
 
+#include "NationalCard.h"
+#include "Diploma.h"
+
 #include <ostream>
 
 Student::Student()
@@ -26,6 +29,54 @@ Student::Student(const std::string& nationalId,
       status(Status::Registered),
       studentId(""),
       docs{nullptr, nullptr} {
+}
+
+Student::Student(const Student& other)
+    : Person(other),
+      gender(other.gender),
+      rank(other.rank),
+      majorCode(other.majorCode),
+      status(other.status),
+      studentId(other.studentId),
+      docs{nullptr, nullptr} {
+
+    try {
+        if (other.docs[0] != nullptr) {
+            const NationalCard* card =
+                dynamic_cast<const NationalCard*>(other.docs[0]);
+
+            if (card == nullptr) {
+                throw std::bad_cast();
+            }
+
+            docs[0] = new NationalCard(*card);
+        }
+
+        if (other.docs[1] != nullptr) {
+            const Diploma* diploma =
+                dynamic_cast<const Diploma*>(other.docs[1]);
+
+            if (diploma == nullptr) {
+                throw std::bad_cast();
+            }
+
+            docs[1] = new Diploma(*diploma);
+        }
+    }
+    catch (...) {
+        delete docs[0];
+        delete docs[1];
+
+        docs[0] = nullptr;
+        docs[1] = nullptr;
+
+        throw;
+    }
+}
+
+Student::~Student() {
+    delete docs[0];
+    delete docs[1];
 }
 
 Gender Student::getGender() const {

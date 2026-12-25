@@ -39,6 +39,9 @@ public:
             int rank,
             int majorCode);
 
+    Student(const Student& other);
+    ~Student();
+
     Gender getGender() const;
     int getRank() const;
     int getMajorCode() const;
