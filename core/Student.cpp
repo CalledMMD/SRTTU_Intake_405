@@ -5,10 +5,8 @@
 
 // Default constructor
 Student::Student()
-    : nationalId(""),
-      fullName(""),
+    : Person(),
       gender(Gender::M),
-      phone(""),
       rank(0),
       majorCode(0),
       status(Status::Registered),
@@ -22,10 +20,8 @@ Student::Student(const std::string& nationalId,
                  const std::string& phone,
                  int rank,
                  int majorCode)
-    : nationalId(nationalId),
-      fullName(fullName),
+    : Person(nationalId, fullName, phone),
       gender(gender),
-      phone(phone),
       rank(rank),
       majorCode(majorCode),
       status(Status::Registered),
@@ -33,20 +29,8 @@ Student::Student(const std::string& nationalId,
 }
 
 // Getters
-std::string Student::getNationalId() const {
-    return nationalId;
-}
-
-std::string Student::getFullName() const {
-    return fullName;
-}
-
 Gender Student::getGender() const {
     return gender;
-}
-
-std::string Student::getPhone() const {
-    return phone;
 }
 
 int Student::getRank() const {
@@ -66,20 +50,8 @@ std::string Student::getStudentId() const {
 }
 
 // Setters
-void Student::setNationalId(const std::string& nationalId) {
-    this->nationalId = nationalId;
-}
-
-void Student::setFullName(const std::string& fullName) {
-    this->fullName = fullName;
-}
-
 void Student::setGender(Gender gender) {
     this->gender = gender;
-}
-
-void Student::setPhone(const std::string& phone) {
-    this->phone = phone;
 }
 
 void Student::setRank(int rank) {
@@ -98,9 +70,14 @@ void Student::setStudentId(const std::string& studentId) {
     this->studentId = studentId;
 }
 
+// Role
+std::string Student::getRole() const {
+    return "Student";
+}
+
 // Compare students by national ID
 bool Student::operator==(const Student& other) const {
-    return nationalId == other.nationalId;
+    return getNationalId() == other.getNationalId();
 }
 
 // Compare students by entrance exam rank
@@ -135,7 +112,7 @@ std::ostream& operator<<(std::ostream& out, const Student& student) {
         out << "[" << student.studentId << "]";
     }
 
-    out << " " << student.fullName
+    out << " " << student.getFullName()
         << " (" << genderText << ")"
         << " | Major: " << student.majorCode
         << " | Rank: " << student.rank
