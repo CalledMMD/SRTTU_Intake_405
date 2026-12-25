@@ -1,19 +1,18 @@
 
 #include "Student.h"
 
-#include <iostream>
+#include <ostream>
 
-// Default constructor
 Student::Student()
     : Person(),
       gender(Gender::M),
       rank(0),
       majorCode(0),
       status(Status::Registered),
-      studentId("") {
+      studentId(""),
+      docs{nullptr, nullptr} {
 }
 
-// Parameterized constructor
 Student::Student(const std::string& nationalId,
                  const std::string& fullName,
                  Gender gender,
@@ -25,10 +24,10 @@ Student::Student(const std::string& nationalId,
       rank(rank),
       majorCode(majorCode),
       status(Status::Registered),
-      studentId("") {
+      studentId(""),
+      docs{nullptr, nullptr} {
 }
 
-// Getters
 Gender Student::getGender() const {
     return gender;
 }
@@ -49,7 +48,6 @@ std::string Student::getStudentId() const {
     return studentId;
 }
 
-// Setters
 void Student::setGender(Gender gender) {
     this->gender = gender;
 }
@@ -70,53 +68,54 @@ void Student::setStudentId(const std::string& studentId) {
     this->studentId = studentId;
 }
 
-// Role
+Document* Student::getDocument(int index) const {
+    if (index < 0 || index >= 2) {
+        return nullptr;
+    }
+
+    return docs[index];
+}
+
+bool Student::hasDocument(int index) const {
+    return getDocument(index) != nullptr;
+}
+
 std::string Student::getRole() const {
     return "Student";
 }
 
-// Compare students by national ID
 bool Student::operator==(const Student& other) const {
     return getNationalId() == other.getNationalId();
 }
 
-// Compare students by entrance exam rank
 bool Student::operator<(const Student& other) const {
     return rank < other.rank;
 }
 
-// Print student information
-std::ostream& operator<<(std::ostream& out, const Student& student) {
-    std::string genderText =
-        (student.gender == Gender::M) ? "M" : "F";
-
-    std::string statusText;
+std::ostream& operator<<(std::ostream& os,
+                         const Student& student) {
+    os << "Student ID: " << student.studentId << '\n'
+       << "National ID: " << student.getNationalId() << '\n'
+       << "Name: " << student.getFullName() << '\n'
+       << "Gender: "
+       << (student.gender == Gender::M ? "Male" : "Female") << '\n'
+       << "Major Code: " << student.majorCode << '\n'
+       << "Rank: " << student.rank << '\n'
+       << "Status: ";
 
     switch (student.status) {
         case Status::Registered:
-            statusText = "Registered";
+            os << "Registered";
             break;
 
         case Status::Confirmed:
-            statusText = "Confirmed";
+            os << "Confirmed";
             break;
 
         case Status::Rejected:
-            statusText = "Rejected";
+            os << "Rejected";
             break;
     }
 
-    if (student.studentId.empty()) {
-        out << "[--------]";
-    } else {
-        out << "[" << student.studentId << "]";
-    }
-
-    out << " " << student.getFullName()
-        << " (" << genderText << ")"
-        << " | Major: " << student.majorCode
-        << " | Rank: " << student.rank
-        << " | " << statusText;
-
-    return out;
+    return os;
 }

@@ -3,6 +3,7 @@
 #define STUDENT_H
 
 #include "Person.h"
+#include "Document.h"
 
 #include <string>
 #include <iosfwd>
@@ -26,6 +27,8 @@ private:
     Status status;
     std::string studentId;
 
+    Document* docs[2];
+
 public:
     Student();
 
@@ -36,27 +39,27 @@ public:
             int rank,
             int majorCode);
 
-    // Getters
     Gender getGender() const;
     int getRank() const;
     int getMajorCode() const;
     Status getStatus() const;
     std::string getStudentId() const;
 
-    // Setters
     void setGender(Gender gender);
     void setRank(int rank);
     void setMajorCode(int majorCode);
     void setStatus(Status status);
     void setStudentId(const std::string& studentId);
 
+    Document* getDocument(int index) const;
+    bool hasDocument(int index) const;
+
     std::string getRole() const override;
 
-    // Operators
     bool operator==(const Student& other) const;
     bool operator<(const Student& other) const;
 
-    friend std::ostream& operator<<(std::ostream& out,
+    friend std::ostream& operator<<(std::ostream& os,
                                     const Student& student);
 };
 
