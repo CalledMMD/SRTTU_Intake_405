@@ -155,6 +155,30 @@ bool Student::hasDocument(int index) const {
     return getDocument(index) != nullptr;
 }
 
+void Student::setNationalCard(const std::string& cardNumber) {
+    Document* replacement = new NationalCard(cardNumber);
+
+    delete docs[0];
+    docs[0] = replacement;
+}
+
+void Student::setDiploma(double average, int graduationYear) {
+    Document* replacement = new Diploma(average, graduationYear);
+
+    delete docs[1];
+    docs[1] = replacement;
+}
+
+bool Student::areDocumentsValid() const {
+    for (int i = 0; i < 2; ++i) {
+        if (docs[i] == nullptr || !docs[i]->isValid(*this)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 std::string Student::getRole() const {
     return "Student";
 }

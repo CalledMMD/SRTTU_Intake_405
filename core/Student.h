@@ -59,6 +59,11 @@ public:
     Document* getDocument(int index) const;
     bool hasDocument(int index) const;
 
+    void setNationalCard(const std::string& cardNumber);
+    void setDiploma(double average, int graduationYear);
+
+    bool areDocumentsValid() const;
+
     std::string getRole() const override;
 
     bool operator==(const Student& other) const;
