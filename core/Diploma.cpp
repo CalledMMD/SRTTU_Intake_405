@@ -1,3 +1,4 @@
+
 #include "Diploma.h"
 
 #include "Student.h"
@@ -26,7 +27,7 @@ std::string Diploma::describe() const {
            ", Graduation Year: " + std::to_string(graduationYear);
 }
 
-bool Diploma::isValid(const Student& student) const {
+bool Diploma::isValid(const Student&) const {
     return average >= 12.0 &&
            average <= 20.0 &&
            (graduationYear == 1404 || graduationYear == 1405);
