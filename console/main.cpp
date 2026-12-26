@@ -80,6 +80,22 @@ Gender readGender() {
     }
 }
 
+bool readYesNo(const std::string& prompt) {
+    while (true) {
+        std::string input = readLine(prompt);
+
+        if (input == "Y" || input == "y") {
+            return true;
+        }
+
+        if (input == "N" || input == "n") {
+            return false;
+        }
+
+        std::cout << "Invalid input. Enter Y or N.\n";
+    }
+}
+
 void showMenu() {
     std::cout << "\n============================================\n";
     std::cout << " SRTTU University Intake System (405)\n";
@@ -90,6 +106,7 @@ void showMenu() {
     std::cout << "4. Build & Show Sections\n";
     std::cout << "5. Major Report\n";
     std::cout << "6. Add Student Document\n";
+    std::cout << "7. Allocate Lavizan Dorms\n";
     std::cout << "0. Exit\n";
     std::cout << "--------------------------------------------\n";
 }
@@ -104,13 +121,18 @@ void registerStudent(UniversitySystem& system) {
     int rank = readInt("Entrance exam rank: ");
     int majorCode = readInt("Major code (11, 12, 13): ");
 
+    bool wantsDorm = readYesNo(
+        "Do you want dormitory accommodation? (Y/N): "
+    );
+
     system.registerStudent(
         nationalId,
         fullName,
         gender,
         phone,
         rank,
-        majorCode
+        majorCode,
+        wantsDorm
     );
 
     std::cout << "Student registered successfully.\n";
@@ -285,6 +307,87 @@ void buildAndShowSections(const UniversitySystem& system) {
               << sectionCount << '\n';
 }
 
+void showDormitory(
+    const UniversitySystem& system,
+    const Dormitory& dormitory
+) {
+    std::cout << "\n============================================\n";
+    std::cout << dormitory.getName() << '\n';
+    std::cout << "============================================\n";
+
+    std::cout << "Capacity: "
+              << dormitory.getCapacity() << '\n';
+
+    std::cout << "Accepted students: "
+              << dormitory.getResidentCount() << '\n';
+
+    const std::vector<std::string>& residentIds =
+        dormitory.getResidentIds();
+
+    if (residentIds.empty()) {
+        std::cout << "No students accepted.\n";
+    }
+    else {
+        std::cout << "\n--- Accepted Students ---\n";
+
+        for (std::size_t i = 0; i < residentIds.size(); ++i) {
+            const Student* student =
+                system.findStudent(residentIds[i]);
+
+            if (student != nullptr) {
+                std::cout << i + 1 << ". "
+                          << student->getFullName()
+                          << " | National ID: "
+                          << student->getNationalId()
+                          << " | Rank: "
+                          << student->getRank()
+                          << " | Student ID: "
+                          << student->getStudentId()
+                          << '\n';
+            }
+        }
+    }
+
+    std::cout << "\nWaitlist students: "
+              << dormitory.getWaitlistCount() << '\n';
+
+    const std::vector<std::string>& waitlistIds =
+        dormitory.getWaitlistIds();
+
+    if (waitlistIds.empty()) {
+        std::cout << "No students on the waitlist.\n";
+    }
+    else {
+        std::cout << "\n--- Waiting List ---\n";
+
+        for (std::size_t i = 0; i < waitlistIds.size(); ++i) {
+            const Student* student =
+                system.findStudent(waitlistIds[i]);
+
+            if (student != nullptr) {
+                std::cout << i + 1 << ". "
+                          << student->getFullName()
+                          << " | National ID: "
+                          << student->getNationalId()
+                          << " | Rank: "
+                          << student->getRank()
+                          << '\n';
+            }
+        }
+    }
+}
+
+void allocateLavizanDorms(UniversitySystem& system) {
+    std::cout << "\n--- Lavizan Dormitory Allocation ---\n";
+
+    system.allocateDormitories();
+
+    std::cout << "\nDormitory allocation completed.\n";
+
+    showDormitory(system, system.getBoysDormitory());
+    showDormitory(system, system.getGirlsDormitory());
+}
+
 void showMajorReport(const UniversitySystem& system) {
     std::cout << "\n--- Major Report ---\n";
 
@@ -359,6 +462,10 @@ int main() {
 
                 case 6:
                     addStudentDocument(system);
+                    break;
+
+                case 7:
+                    allocateLavizanDorms(system);
                     break;
 
                 case 0:

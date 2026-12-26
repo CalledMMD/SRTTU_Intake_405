@@ -11,7 +11,9 @@
 int UniversitySystem::nextSequence[MAJOR_COUNT] = {1, 1, 1};
 
 UniversitySystem::UniversitySystem()
-    : students(new Student[INITIAL_CAPACITY]),
+    : boysDormitory("Lavizan-Boys", Gender::M, 20),
+      girlsDormitory("Lavizan-Girls", Gender::F, 20),
+      students(new Student[INITIAL_CAPACITY]),
       studentCount(0),
       studentCapacity(INITIAL_CAPACITY) {
 
@@ -22,7 +24,9 @@ UniversitySystem::UniversitySystem()
 
 // Deep copy constructor
 UniversitySystem::UniversitySystem(const UniversitySystem& other)
-    : students(new Student[other.studentCapacity]),
+    : boysDormitory(other.boysDormitory),
+      girlsDormitory(other.girlsDormitory),
+      students(new Student[other.studentCapacity]),
       studentCount(0),
       studentCapacity(other.studentCapacity) {
 
@@ -65,6 +69,9 @@ void UniversitySystem::swap(UniversitySystem& other) {
     for (int i = 0; i < MAJOR_COUNT; ++i) {
         std::swap(majors[i], other.majors[i]);
     }
+
+    std::swap(boysDormitory, other.boysDormitory);
+    std::swap(girlsDormitory, other.girlsDormitory);
 
     std::swap(students, other.students);
     std::swap(studentCount, other.studentCount);
@@ -160,7 +167,8 @@ void UniversitySystem::registerStudent(
     Gender gender,
     const std::string& phone,
     int rank,
-    int majorCode
+    int majorCode,
+    bool wantsDorm
 ) {
     if (nationalId.length() != 10) {
         throw UniversityError("National ID must contain exactly 10 digits.");
@@ -224,6 +232,8 @@ void UniversitySystem::registerStudent(
         rank,
         majorCode
     );
+
+    newStudent.setWantsDorm(wantsDorm);
 
     for (int i = 0; i < studentCount; ++i) {
         if (students[i] == newStudent) {
@@ -470,6 +480,20 @@ int UniversitySystem::buildSections(
     }
 
     return sectionCount;
+}
+
+// Allocate confirmed students who requested dormitory accommodation.
+void UniversitySystem::allocateDormitories() {
+    boysDormitory.allocate(students, studentCount);
+    girlsDormitory.allocate(students, studentCount);
+}
+
+const Dormitory& UniversitySystem::getBoysDormitory() const {
+    return boysDormitory;
+}
+
+const Dormitory& UniversitySystem::getGirlsDormitory() const {
+    return girlsDormitory;
 }
 
 int UniversitySystem::getConfirmedCount(int majorCode) const {
