@@ -13,6 +13,9 @@ public:
     static constexpr int MAX_SECTIONS = 6;
 
     UniversitySystem();
+    UniversitySystem(const UniversitySystem& other);
+    UniversitySystem& operator=(const UniversitySystem& other);
+    ~UniversitySystem();
 
     // Student registration
     void registerStudent(
@@ -48,20 +51,24 @@ public:
     const Major& getMajor(int index) const;
 
 private:
-    static constexpr int MAX_STUDENTS = 100;
+    static constexpr int INITIAL_CAPACITY = 10;
     static constexpr int MAJOR_COUNT = 3;
 
     Major majors[MAJOR_COUNT];
-    Student students[MAX_STUDENTS];
-    int studentCount;
 
-    // Independent student ID sequence for each major
+    Student* students;
+    int studentCount;
+    int studentCapacity;
+
     static int nextSequence[MAJOR_COUNT];
 
     int findMajorIndex(int majorCode) const;
     int findStudentIndex(const std::string& nationalId) const;
 
     int countActiveStudents(int majorCode) const;
+
+    void ensureCapacity();
+    void swap(UniversitySystem& other);
 
     std::string generateStudentId(int majorCode);
 };
