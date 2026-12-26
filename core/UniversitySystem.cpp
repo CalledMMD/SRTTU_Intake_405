@@ -1,10 +1,9 @@
-﻿#include "UniversitySystem.h"
+#include "UniversitySystem.h"
 
 #include <cctype>
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
-#include <utility>
 #include <cmath>
 
 // Each major has its own student ID sequence.
@@ -64,18 +63,26 @@ UniversitySystem::~UniversitySystem() {
     delete[] students;
 }
 
-// Swap all owned data
-void UniversitySystem::swap(UniversitySystem& other) {
+// Swap all owned data without allocation or copying.
+void UniversitySystem::swap(UniversitySystem& other) noexcept {
     for (int i = 0; i < MAJOR_COUNT; ++i) {
-        std::swap(majors[i], other.majors[i]);
+        majors[i].swap(other.majors[i]);
     }
 
-    std::swap(boysDormitory, other.boysDormitory);
-    std::swap(girlsDormitory, other.girlsDormitory);
+    boysDormitory.swap(other.boysDormitory);
+    girlsDormitory.swap(other.girlsDormitory);
 
-    std::swap(students, other.students);
-    std::swap(studentCount, other.studentCount);
-    std::swap(studentCapacity, other.studentCapacity);
+    Student* tempStudents = students;
+    students = other.students;
+    other.students = tempStudents;
+
+    int tempStudentCount = studentCount;
+    studentCount = other.studentCount;
+    other.studentCount = tempStudentCount;
+
+    int tempStudentCapacity = studentCapacity;
+    studentCapacity = other.studentCapacity;
+    other.studentCapacity = tempStudentCapacity;
 }
 
 // Double capacity when the array becomes full
@@ -444,7 +451,9 @@ int UniversitySystem::buildSections(
         for (int i = 0; i < confirmedCount - 1; ++i) {
             for (int j = 0; j < confirmedCount - i - 1; ++j) {
                 if (majorStudents[j + 1] < majorStudents[j]) {
-                    std::swap(majorStudents[j], majorStudents[j + 1]);
+                    Student tempStudent(majorStudents[j]);
+                    majorStudents[j] = majorStudents[j + 1];
+                    majorStudents[j + 1] = tempStudent;
                 }
             }
         }
