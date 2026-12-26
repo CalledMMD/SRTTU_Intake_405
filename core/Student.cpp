@@ -1,4 +1,3 @@
-
 #include "Student.h"
 
 #include "NationalCard.h"
@@ -16,6 +15,7 @@ Student::Student()
       majorCode(0),
       status(Status::Registered),
       studentId(""),
+      wantsDorm(false),
       docs{nullptr, nullptr} {
 }
 
@@ -31,6 +31,7 @@ Student::Student(const std::string& nationalId,
       majorCode(majorCode),
       status(Status::Registered),
       studentId(""),
+      wantsDorm(false),
       docs{nullptr, nullptr} {
 }
 
@@ -41,6 +42,7 @@ Student::Student(const Student& other)
       majorCode(other.majorCode),
       status(other.status),
       studentId(other.studentId),
+      wantsDorm(other.wantsDorm),
       docs{nullptr, nullptr} {
 
     try {
@@ -93,6 +95,7 @@ Student& Student::operator=(const Student& other) {
     swap(majorCode, temp.majorCode);
     swap(status, temp.status);
     swap(studentId, temp.studentId);
+    swap(wantsDorm, temp.wantsDorm);
     swap(docs[0], temp.docs[0]);
     swap(docs[1], temp.docs[1]);
 
@@ -124,6 +127,10 @@ std::string Student::getStudentId() const {
     return studentId;
 }
 
+bool Student::getWantsDorm() const {
+    return wantsDorm;
+}
+
 void Student::setGender(Gender gender) {
     this->gender = gender;
 }
@@ -142,6 +149,10 @@ void Student::setStatus(Status status) {
 
 void Student::setStudentId(const std::string& studentId) {
     this->studentId = studentId;
+}
+
+void Student::setWantsDorm(bool wantsDorm) {
+    this->wantsDorm = wantsDorm;
 }
 
 Document* Student::getDocument(int index) const {
@@ -236,6 +247,8 @@ std::ostream& operator<<(std::ostream& os,
        << (student.gender == Gender::M ? "Male" : "Female") << '\n'
        << "Major Code: " << student.majorCode << '\n'
        << "Rank: " << student.rank << '\n'
+       << "Wants Dorm: "
+       << (student.wantsDorm ? "Yes" : "No") << '\n'
        << "Status: ";
 
     switch (student.status) {

@@ -5,16 +5,96 @@
 #include <sstream>
 #include <stdexcept>
 #include <utility>
+#include <cmath>
 
 // Each major has its own student ID sequence.
 int UniversitySystem::nextSequence[MAJOR_COUNT] = {1, 1, 1};
 
 UniversitySystem::UniversitySystem()
-    : studentCount(0) {
+    : students(new Student[INITIAL_CAPACITY]),
+      studentCount(0),
+      studentCapacity(INITIAL_CAPACITY) {
 
     majors[0] = Major(11, "Computer Engineering", 40);
     majors[1] = Major(12, "Electrical Engineering", 40);
     majors[2] = Major(13, "Mechanical Engineering", 30);
+}
+
+// Deep copy constructor
+UniversitySystem::UniversitySystem(const UniversitySystem& other)
+    : students(new Student[other.studentCapacity]),
+      studentCount(0),
+      studentCapacity(other.studentCapacity) {
+
+    try {
+        for (int i = 0; i < MAJOR_COUNT; ++i) {
+            majors[i] = other.majors[i];
+        }
+
+        for (int i = 0; i < other.studentCount; ++i) {
+            students[i] = other.students[i];
+        }
+
+        studentCount = other.studentCount;
+    }
+    catch (...) {
+        delete[] students;
+        throw;
+    }
+}
+
+// Copy assignment using copy-and-swap
+UniversitySystem& UniversitySystem::operator=(
+    const UniversitySystem& other
+) {
+    if (this != &other) {
+        UniversitySystem temp(other);
+        swap(temp);
+    }
+
+    return *this;
+}
+
+// Destructor
+UniversitySystem::~UniversitySystem() {
+    delete[] students;
+}
+
+// Swap all owned data
+void UniversitySystem::swap(UniversitySystem& other) {
+    for (int i = 0; i < MAJOR_COUNT; ++i) {
+        std::swap(majors[i], other.majors[i]);
+    }
+
+    std::swap(students, other.students);
+    std::swap(studentCount, other.studentCount);
+    std::swap(studentCapacity, other.studentCapacity);
+}
+
+// Double capacity when the array becomes full
+void UniversitySystem::ensureCapacity() {
+    if (studentCount < studentCapacity) {
+        return;
+    }
+
+    int newCapacity = studentCapacity * 2;
+
+    Student* newStudents = new Student[newCapacity];
+
+    try {
+        for (int i = 0; i < studentCount; ++i) {
+            newStudents[i] = students[i];
+        }
+    }
+    catch (...) {
+        delete[] newStudents;
+        throw;
+    }
+
+    delete[] students;
+
+    students = newStudents;
+    studentCapacity = newCapacity;
 }
 
 int UniversitySystem::findMajorIndex(int majorCode) const {
@@ -52,15 +132,16 @@ int UniversitySystem::countActiveStudents(int majorCode) const {
     return count;
 }
 
+// Generate student ID without consuming its sequence.
 std::string UniversitySystem::generateStudentId(int majorCode) {
     int majorIndex = findMajorIndex(majorCode);
 
     if (majorIndex == -1) {
-        throw UniversityError("Invalid major code.");
+        throw InvalidInputError("Invalid major code.");
     }
 
     if (nextSequence[majorIndex] > 999) {
-        throw UniversityError("Student ID sequence limit reached.");
+        throw OperationError("Student ID sequence limit reached.");
     }
 
     std::ostringstream result;
@@ -69,8 +150,6 @@ std::string UniversitySystem::generateStudentId(int majorCode) {
            << std::setw(2) << std::setfill('0') << majorCode
            << std::setw(3) << std::setfill('0')
            << nextSequence[majorIndex];
-
-    ++nextSequence[majorIndex];
 
     return result.str();
 }
@@ -83,7 +162,6 @@ void UniversitySystem::registerStudent(
     int rank,
     int majorCode
 ) {
-    // National ID must contain exactly 10 digits.
     if (nationalId.length() != 10) {
         throw UniversityError("National ID must contain exactly 10 digits.");
     }
@@ -94,7 +172,6 @@ void UniversitySystem::registerStudent(
         }
     }
 
-    // Name must not be empty or contain a comma.
     bool hasNonWhitespace = false;
 
     for (char character : fullName) {
@@ -111,16 +188,16 @@ void UniversitySystem::registerStudent(
         throw UniversityError("Full name must not be empty.");
     }
 
-    // Gender must be M or F.
     if (gender != Gender::M && gender != Gender::F) {
         throw UniversityError("Invalid gender.");
     }
 
-    // Phone must contain 11 digits and start with 09.
     if (phone.length() != 11 ||
         phone[0] != '0' ||
         phone[1] != '9') {
-        throw UniversityError("Phone number must contain 11 digits and start with 09.");
+        throw UniversityError(
+            "Phone number must contain 11 digits and start with 09."
+        );
     }
 
     for (char digit : phone) {
@@ -133,12 +210,10 @@ void UniversitySystem::registerStudent(
         throw UniversityError("Rank must be a positive integer.");
     }
 
-    if (findMajorIndex(majorCode) == -1) {
-        throw UniversityError("Invalid major code.");
-    }
+    int majorIndex = findMajorIndex(majorCode);
 
-    if (studentCount >= MAX_STUDENTS) {
-        throw UniversityError("University student capacity is full.");
+    if (majorIndex == -1) {
+        throw UniversityError("Invalid major code.");
     }
 
     Student newStudent(
@@ -150,21 +225,104 @@ void UniversitySystem::registerStudent(
         majorCode
     );
 
-    // Check duplicate national ID using operator==.
     for (int i = 0; i < studentCount; ++i) {
         if (students[i] == newStudent) {
-            throw UniversityError("A student with this national ID already exists.");
+            throw UniversityError(
+                "A student with this national ID already exists."
+            );
         }
     }
 
-    int majorIndex = findMajorIndex(majorCode);
-
     if (countActiveStudents(majorCode) >= majors[majorIndex].getCapacity()) {
-        throw UniversityError("The selected major has reached its capacity.");
+        throw UniversityError(
+            "The selected major has reached its capacity."
+        );
     }
+
+    ensureCapacity();
 
     students[studentCount] = newStudent;
     ++studentCount;
+}
+
+// Register a national card for an existing student.
+void UniversitySystem::addNationalCard(
+    const std::string& nationalId,
+    const std::string& cardNumber
+) {
+    int index = findStudentIndex(nationalId);
+
+    if (index == -1) {
+        throw NotFoundError("Student not found.");
+    }
+
+    if (cardNumber.length() != 10) {
+        throw InvalidInputError(
+            "National card number must contain exactly 10 digits."
+        );
+    }
+
+    for (char digit : cardNumber) {
+        if (!std::isdigit(static_cast<unsigned char>(digit))) {
+            throw InvalidInputError(
+                "National card number must contain only digits."
+            );
+        }
+    }
+
+    if (cardNumber != nationalId) {
+        throw InvalidInputError(
+            "National card number must match the student's national ID."
+        );
+    }
+
+    try {
+        students[index].setDocument(
+            DocumentType::NationalCard,
+            cardNumber
+        );
+    }
+    catch (const std::invalid_argument& error) {
+        throw InvalidInputError(error.what());
+    }
+}
+
+// Register a diploma for an existing student.
+void UniversitySystem::addDiploma(
+    const std::string& nationalId,
+    double average,
+    int graduationYear
+) {
+    int index = findStudentIndex(nationalId);
+
+    if (index == -1) {
+        throw NotFoundError("Student not found.");
+    }
+
+    if (!std::isfinite(average) ||
+        average < 12.0 ||
+        average > 20.0) {
+        throw InvalidInputError(
+            "Diploma average must be between 12 and 20."
+        );
+    }
+
+    if (graduationYear != 1404 && graduationYear != 1405) {
+        throw InvalidInputError(
+            "Graduation year must be 1404 or 1405."
+        );
+    }
+
+    try {
+        students[index].setDocument(
+            DocumentType::Diploma,
+            average,
+            graduationYear
+        );
+    }
+    catch (const std::invalid_argument& error) {
+        throw InvalidInputError(error.what());
+    }
 }
 
 void UniversitySystem::confirmStudent(
@@ -173,18 +331,38 @@ void UniversitySystem::confirmStudent(
     int index = findStudentIndex(nationalId);
 
     if (index == -1) {
-        throw UniversityError("Student not found.");
+        throw NotFoundError("Student not found.");
     }
 
     if (students[index].getStatus() != Status::Registered) {
-        throw UniversityError("Only registered students can be confirmed.");
+        throw OperationError(
+            "Only registered students can be confirmed."
+        );
     }
 
-    std::string studentId =
-        generateStudentId(students[index].getMajorCode());
+    // Both documents must exist and be valid.
+    if (!students[index].areDocumentsValid()) {
+        throw OperationError(
+            "Student documents are missing or invalid."
+        );
+    }
 
+    int majorCode = students[index].getMajorCode();
+    int majorIndex = findMajorIndex(majorCode);
+
+    if (majorIndex == -1) {
+        throw InvalidInputError("Invalid major code.");
+    }
+
+    // Generate the ID without incrementing the sequence.
+    std::string studentId = generateStudentId(majorCode);
+
+    // Commit the confirmation.
     students[index].setStudentId(studentId);
     students[index].setStatus(Status::Confirmed);
+
+    // Consume the sequence only after successful confirmation.
+    ++nextSequence[majorIndex];
 }
 
 void UniversitySystem::rejectStudent(
@@ -193,13 +371,13 @@ void UniversitySystem::rejectStudent(
     int index = findStudentIndex(nationalId);
 
     if (index == -1) {
-        throw UniversityError("Student not found.");
+        throw NotFoundError("Student not found.");
     }
 
     Status currentStatus = students[index].getStatus();
 
     if (currentStatus == Status::Rejected) {
-        throw UniversityError("Student has already been rejected.");
+        throw OperationError("Student has already been rejected.");
     }
 
     students[index].setStatus(Status::Rejected);
@@ -223,7 +401,7 @@ int UniversitySystem::getStudentCount() const {
 
 const Student& UniversitySystem::getStudent(int index) const {
     if (index < 0 || index >= studentCount) {
-        throw UniversityError("Invalid student index.");
+        throw InvalidInputError("Invalid student index.");
     }
 
     return students[index];
@@ -237,10 +415,10 @@ int UniversitySystem::buildSections(
     for (int majorIndex = 0; majorIndex < MAJOR_COUNT; ++majorIndex) {
         int majorCode = majors[majorIndex].getCode();
 
-        Student majorStudents[MAX_STUDENTS];
+        // Maximum capacity of one major is 40.
+        Student majorStudents[40];
         int confirmedCount = 0;
 
-        // Collect confirmed students of the current major.
         for (int i = 0; i < studentCount; ++i) {
             if (students[i].getMajorCode() == majorCode &&
                 students[i].getStatus() == Status::Confirmed) {
@@ -253,7 +431,6 @@ int UniversitySystem::buildSections(
             continue;
         }
 
-        // Sort students by rank using operator<.
         for (int i = 0; i < confirmedCount - 1; ++i) {
             for (int j = 0; j < confirmedCount - i - 1; ++j) {
                 if (majorStudents[j + 1] < majorStudents[j]) {
@@ -265,10 +442,9 @@ int UniversitySystem::buildSections(
         int groupsForMajor = (confirmedCount + 19) / 20;
 
         if (sectionCount + groupsForMajor > MAX_SECTIONS) {
-            throw UniversityError("Maximum number of sections exceeded.");
+            throw OperationError("Maximum number of sections exceeded.");
         }
 
-        // Create sections for this major.
         int firstSectionIndex = sectionCount;
 
         for (int i = 0; i < groupsForMajor; ++i) {
@@ -280,15 +456,15 @@ int UniversitySystem::buildSections(
             ++sectionCount;
         }
 
-        // Distribute students cyclically between sections.
         for (int i = 0; i < confirmedCount; ++i) {
             int targetSection =
                 firstSectionIndex + (i % groupsForMajor);
 
             try {
                 sections[targetSection] += majorStudents[i];
-            } catch (const std::overflow_error& error) {
-                throw UniversityError(error.what());
+            }
+            catch (const std::overflow_error& error) {
+                throw OperationError(error.what());
             }
         }
     }
@@ -298,7 +474,7 @@ int UniversitySystem::buildSections(
 
 int UniversitySystem::getConfirmedCount(int majorCode) const {
     if (findMajorIndex(majorCode) == -1) {
-        throw UniversityError("Invalid major code.");
+        throw InvalidInputError("Invalid major code.");
     }
 
     int count = 0;
@@ -333,6 +509,10 @@ double UniversitySystem::getAverageRank(int majorCode) const {
 }
 
 int UniversitySystem::getBestRank(int majorCode) const {
+    if (findMajorIndex(majorCode) == -1) {
+        throw InvalidInputError("Invalid major code.");
+    }
+
     int bestRank = 0;
 
     for (int i = 0; i < studentCount; ++i) {
@@ -345,16 +525,12 @@ int UniversitySystem::getBestRank(int majorCode) const {
         }
     }
 
-    if (findMajorIndex(majorCode) == -1) {
-        throw UniversityError("Invalid major code.");
-    }
-
     return bestRank;
 }
 
 const Major& UniversitySystem::getMajor(int index) const {
     if (index < 0 || index >= MAJOR_COUNT) {
-        throw UniversityError("Invalid major index.");
+        throw InvalidInputError("Invalid major index.");
     }
 
     return majors[index];
