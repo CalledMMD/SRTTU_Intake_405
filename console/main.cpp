@@ -1,3 +1,4 @@
+
 #include "UniversitySystem.h"
 
 #include <iostream>
@@ -321,18 +322,15 @@ void showDormitory(
     std::cout << "Accepted students: "
               << dormitory.getResidentCount() << '\n';
 
-    const std::vector<std::string>& residentIds =
-        dormitory.getResidentIds();
-
-    if (residentIds.empty()) {
+    if (dormitory.getResidentCount() == 0) {
         std::cout << "No students accepted.\n";
     }
     else {
         std::cout << "\n--- Accepted Students ---\n";
 
-        for (std::size_t i = 0; i < residentIds.size(); ++i) {
+        for (int i = 0; i < dormitory.getResidentCount(); ++i) {
             const Student* student =
-                system.findStudent(residentIds[i]);
+                system.findStudent(dormitory.getResidentId(i));
 
             if (student != nullptr) {
                 std::cout << i + 1 << ". "
@@ -351,18 +349,15 @@ void showDormitory(
     std::cout << "\nWaitlist students: "
               << dormitory.getWaitlistCount() << '\n';
 
-    const std::vector<std::string>& waitlistIds =
-        dormitory.getWaitlistIds();
-
-    if (waitlistIds.empty()) {
+    if (dormitory.getWaitlistCount() == 0) {
         std::cout << "No students on the waitlist.\n";
     }
     else {
         std::cout << "\n--- Waiting List ---\n";
 
-        for (std::size_t i = 0; i < waitlistIds.size(); ++i) {
+        for (int i = 0; i < dormitory.getWaitlistCount(); ++i) {
             const Student* student =
-                system.findStudent(waitlistIds[i]);
+                system.findStudent(dormitory.getWaitlistId(i));
 
             if (student != nullptr) {
                 std::cout << i + 1 << ". "
