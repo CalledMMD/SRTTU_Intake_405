@@ -1,5 +1,7 @@
 # Phase 2 - UML Class Diagram
 
+The diagram reflects the current Phase 2 implementation on `main`.
+
 ```mermaid
 classDiagram
     direction TB
@@ -34,6 +36,7 @@ classDiagram
         +getFullName() string
         +getPhone() string
         +getRole()* string
+        #swap(Person&) void
     }
 
     class Student {
@@ -112,6 +115,7 @@ classDiagram
         +getCode() int
         +getName() string
         +getCapacity() int
+        -swap(Major&) void
     }
 
     class Section {
@@ -132,26 +136,37 @@ classDiagram
         -string name
         -Gender gender
         -int capacity
-        -vector~string~ residentIds
-        -vector~string~ waitlistIds
+        -string* residentIds
+        -int residentCount
+        -string* waitlistIds
+        -int waitlistCount
         +Dormitory()
         +Dormitory(string, Gender, int)
+        +Dormitory(const Dormitory&)
+        +operator=(const Dormitory&) Dormitory&
+        +~Dormitory()
         +allocate(const Student[], int)
         +getName() string
         +getGender() Gender
         +getCapacity() int
         +getResidentCount() int
         +getWaitlistCount() int
+        +getResidentId(int) const string&
+        +getWaitlistId(int) const string&
+        -swap(Dormitory&) void
     }
 
     class UniversitySystem {
         +static constexpr int MAX_SECTIONS
+        -static constexpr int INITIAL_CAPACITY
+        -static constexpr int MAJOR_COUNT
         -Major majors[3]
         -Dormitory boysDormitory
         -Dormitory girlsDormitory
         -Student* students
         -int studentCount
         -int studentCapacity
+        -static int nextSequence[3]
         +UniversitySystem()
         +UniversitySystem(const UniversitySystem&)
         +operator=(const UniversitySystem&) UniversitySystem&
@@ -172,7 +187,11 @@ classDiagram
         +getAverageRank(int) double
         +getBestRank(int) int
         +getMajor(int) const Major&
-        -ensureCapacity()
+        -findMajorIndex(int) int
+        -findStudentIndex(string) int
+        -countActiveStudents(int) int
+        -ensureCapacity() void
+        -swap(UniversitySystem&) void
         -generateStudentId(int) string
     }
 
@@ -198,13 +217,13 @@ classDiagram
     Student --> Status
     Student --> DocumentType
 
-    UniversitySystem *-- Student : dynamic storage
+    UniversitySystem *-- Student : owns dynamic array
     UniversitySystem *-- Major : manages
-    UniversitySystem *-- Dormitory : manages
+    UniversitySystem *-- Dormitory : owns
     UniversitySystem ..> Section : builds
 
-    Section *-- Student : stores students
-    Dormitory ..> Student : allocates by rank
+    Section *-- Student : stores copies
+    Dormitory ..> Student : allocates by national ID
 
     UniversityError <|-- InvalidInputError
     UniversityError <|-- NotFoundError
