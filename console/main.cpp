@@ -12,6 +12,7 @@ int readInt(const std::string& prompt) {
 
     while (true) {
         std::cout << prompt;
+
         if (!std::getline(std::cin, input)) {
             throw std::ios_base::failure("Input stream closed.");
         }
@@ -28,12 +29,38 @@ int readInt(const std::string& prompt) {
     }
 }
 
+// Read a floating-point number safely.
+double readDouble(const std::string& prompt) {
+    std::string input;
+
+    while (true) {
+        std::cout << prompt;
+
+        if (!std::getline(std::cin, input)) {
+            throw std::ios_base::failure("Input stream closed.");
+        }
+
+        std::stringstream stream(input);
+        double value;
+        char extra;
+
+        if (stream >> value && !(stream >> extra)) {
+            return value;
+        }
+
+        std::cout << "Invalid input. Please enter a number.\n";
+    }
+}
+
 std::string readLine(const std::string& prompt) {
     std::string value;
+
     std::cout << prompt;
+
     if (!std::getline(std::cin, value)) {
         throw std::ios_base::failure("Input stream closed.");
     }
+
     return value;
 }
 
@@ -62,6 +89,7 @@ void showMenu() {
     std::cout << "3. Search & List Students\n";
     std::cout << "4. Build & Show Sections\n";
     std::cout << "5. Major Report\n";
+    std::cout << "6. Add Student Document\n";
     std::cout << "0. Exit\n";
     std::cout << "--------------------------------------------\n";
 }
@@ -124,6 +152,51 @@ void confirmOrRejectStudent(UniversitySystem& system) {
     }
     else {
         std::cout << "Invalid operation.\n";
+    }
+}
+
+void addStudentDocument(UniversitySystem& system) {
+    std::cout << "\n--- Add Student Document ---\n";
+
+    std::string nationalId = readLine("Student National ID: ");
+
+    const Student* student = system.findStudent(nationalId);
+
+    if (student == nullptr) {
+        std::cout << "Student not found.\n";
+        return;
+    }
+
+    std::cout << "\nStudent information:\n";
+    std::cout << *student << '\n';
+
+    std::cout << "\n1. Add National Card\n";
+    std::cout << "2. Add Diploma\n";
+
+    int choice = readInt("Select document type: ");
+
+    if (choice == 1) {
+        std::string cardNumber =
+            readLine("National Card Number: ");
+
+        system.addNationalCard(nationalId, cardNumber);
+
+        std::cout << "National card registered successfully.\n";
+    }
+    else if (choice == 2) {
+        double average = readDouble("Diploma Average: ");
+        int graduationYear = readInt("Graduation Year: ");
+
+        system.addDiploma(
+            nationalId,
+            average,
+            graduationYear
+        );
+
+        std::cout << "Diploma registered successfully.\n";
+    }
+    else {
+        std::cout << "Invalid document type.\n";
     }
 }
 
@@ -282,6 +355,10 @@ int main() {
 
                 case 5:
                     showMajorReport(system);
+                    break;
+
+                case 6:
+                    addStudentDocument(system);
                     break;
 
                 case 0:

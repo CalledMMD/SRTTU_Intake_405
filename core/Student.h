@@ -1,4 +1,3 @@
-
 #ifndef STUDENT_H
 #define STUDENT_H
 
@@ -31,6 +30,7 @@ private:
     int majorCode;
     Status status;
     std::string studentId;
+    bool wantsDorm;
 
     Document* docs[2];
 
@@ -54,12 +54,14 @@ public:
     int getMajorCode() const;
     Status getStatus() const;
     std::string getStudentId() const;
+    bool getWantsDorm() const;
 
     void setGender(Gender gender);
     void setRank(int rank);
     void setMajorCode(int majorCode);
     void setStatus(Status status);
     void setStudentId(const std::string& studentId);
+    void setWantsDorm(bool wantsDorm);
 
     Document* getDocument(int index) const;
     bool hasDocument(int index) const;

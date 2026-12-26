@@ -27,6 +27,18 @@ public:
         int majorCode
     );
 
+    // Student document registration
+    void addNationalCard(
+        const std::string& nationalId,
+        const std::string& cardNumber
+    );
+
+    void addDiploma(
+        const std::string& nationalId,
+        double average,
+        int graduationYear
+    );
+
     // Confirmation and rejection
     void confirmStudent(const std::string& nationalId);
     void rejectStudent(const std::string& nationalId);
