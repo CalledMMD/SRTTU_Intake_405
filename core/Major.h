@@ -1,14 +1,19 @@
-
 #ifndef MAJOR_H
 #define MAJOR_H
 
 #include <string>
+
+class UniversitySystem;
 
 class Major {
 private:
     int code;
     std::string name;
     int capacity;
+
+    void swap(Major& other) noexcept;
+
+    friend class UniversitySystem;
 
 public:
     Major();

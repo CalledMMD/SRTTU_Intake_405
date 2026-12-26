@@ -91,7 +91,7 @@ private:
     int countActiveStudents(int majorCode) const;
 
     void ensureCapacity();
-    void swap(UniversitySystem& other);
+    void swap(UniversitySystem& other) noexcept;
 
     std::string generateStudentId(int majorCode);
 };

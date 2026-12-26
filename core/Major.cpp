@@ -1,4 +1,3 @@
-
 #include "Major.h"
 
 Major::Major()
@@ -31,4 +30,17 @@ void Major::setName(const std::string& name) {
 
 void Major::setCapacity(int capacity) {
     this->capacity = capacity;
+}
+
+// Exchange all data without copying the string.
+void Major::swap(Major& other) noexcept {
+    name.swap(other.name);
+
+    int tempCode = code;
+    code = other.code;
+    other.code = tempCode;
+
+    int tempCapacity = capacity;
+    capacity = other.capacity;
+    other.capacity = tempCapacity;
 }

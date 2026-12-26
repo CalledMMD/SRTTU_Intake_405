@@ -1,7 +1,6 @@
 
 #include "Person.h"
 
-#include <utility>
 
 Person::Person() = default;
 
@@ -40,9 +39,7 @@ void Person::setPhone(const std::string& phone) {
 }
 
 void Person::swap(Person& other) noexcept {
-    using std::swap;
-
-    swap(nationalId, other.nationalId);
-    swap(fullName, other.fullName);
-    swap(phone, other.phone);
+    nationalId.swap(other.nationalId);
+    fullName.swap(other.fullName);
+    phone.swap(other.phone);
 }

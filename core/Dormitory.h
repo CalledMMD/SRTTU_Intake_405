@@ -4,7 +4,8 @@
 #include "Student.h"
 
 #include <string>
-#include <vector>
+
+class UniversitySystem;
 
 class Dormitory {
 private:
@@ -12,8 +13,15 @@ private:
     Gender gender;
     int capacity;
 
-    std::vector<std::string> residentIds;
-    std::vector<std::string> waitlistIds;
+    std::string* residentIds;
+    int residentCount;
+
+    std::string* waitlistIds;
+    int waitlistCount;
+
+    void swap(Dormitory& other) noexcept;
+
+    friend class UniversitySystem;
 
 public:
     Dormitory();
@@ -24,6 +32,11 @@ public:
         int capacity = 20
     );
 
+    Dormitory(const Dormitory& other);
+    Dormitory& operator=(const Dormitory& other);
+
+    ~Dormitory();
+
     void allocate(const Student students[], int studentCount);
 
     std::string getName() const;
@@ -33,8 +46,8 @@ public:
     int getResidentCount() const;
     int getWaitlistCount() const;
 
-    const std::vector<std::string>& getResidentIds() const;
-    const std::vector<std::string>& getWaitlistIds() const;
+    const std::string& getResidentId(int index) const;
+    const std::string& getWaitlistId(int index) const;
 };
 
 #endif

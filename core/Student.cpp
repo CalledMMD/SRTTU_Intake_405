@@ -4,7 +4,6 @@
 #include "Diploma.h"
 
 #include <ostream>
-#include <utility>
 #include <typeinfo>
 #include <stdexcept>
 
@@ -88,16 +87,35 @@ Student& Student::operator=(const Student& other) {
 
     Person::swap(temp);
 
-    using std::swap;
+    Gender tempGender = gender;
+    gender = temp.gender;
+    temp.gender = tempGender;
 
-    swap(gender, temp.gender);
-    swap(rank, temp.rank);
-    swap(majorCode, temp.majorCode);
-    swap(status, temp.status);
-    swap(studentId, temp.studentId);
-    swap(wantsDorm, temp.wantsDorm);
-    swap(docs[0], temp.docs[0]);
-    swap(docs[1], temp.docs[1]);
+    int tempRank = rank;
+    rank = temp.rank;
+    temp.rank = tempRank;
+
+    int tempMajorCode = majorCode;
+    majorCode = temp.majorCode;
+    temp.majorCode = tempMajorCode;
+
+    Status tempStatus = status;
+    status = temp.status;
+    temp.status = tempStatus;
+
+    studentId.swap(temp.studentId);
+
+    bool tempWantsDorm = wantsDorm;
+    wantsDorm = temp.wantsDorm;
+    temp.wantsDorm = tempWantsDorm;
+
+    Document* tempDocument = docs[0];
+    docs[0] = temp.docs[0];
+    temp.docs[0] = tempDocument;
+
+    tempDocument = docs[1];
+    docs[1] = temp.docs[1];
+    temp.docs[1] = tempDocument;
 
     return *this;
 }
