@@ -4,7 +4,7 @@
 
 A C++ project developed for the Advanced Programming course at Shahid Rajaee Teacher Training University.
 
-The project is developed in four phases. This repository currently contains the Phase 1 implementation: student registration, admission management, section grouping, and major reports through a console interface.
+The project is developed in four phases. The current repository contains the Phase 2 implementation, extending the initial student registration and admission system with document management, dynamic memory management, and dormitory allocation.
 
 ## Project Information
 
@@ -13,7 +13,7 @@ The project is developed in four phases. This repository currently contains the 
 - **Programming Language:** C++
 - **C++ Standard:** C++11
 - **Academic Year:** 1405
-- **Current Phase:** Phase 1
+- **Current Phase:** Phase 2
 
 ## Team Members
 
@@ -22,64 +22,106 @@ The project is developed in four phases. This repository currently contains the 
 | Mohammad Shahpasand | 4041231080 |
 | Farzad Hatami | 4041231103 |
 
-## Phase 1 Features
+## Features
 
-- Student registration and input validation
+### Student Registration and Admission
+
+- Student registration with input validation
 - National ID uniqueness validation
+- Phone number and personal information validation
 - Major capacity management
 - Student confirmation and rejection
-- Automatic student ID generation
+- Automatic student ID generation based on major
 - Student search and listing
+
+### Document Management
+
+- National card registration
+- Diploma registration
+- National card number validation against the student's national ID
+- Diploma average validation (12 to 20)
+- Graduation year validation (1404 or 1405)
+- Student confirmation only after required documents are valid
+
+### Dormitory Management
+
+- Separate boys' and girls' dormitories
+- Lavizan boys' and girls' dormitories
+- Capacity of 20 students for each dormitory
+- Dormitory accommodation preference during student registration
+- Allocation limited to confirmed students who requested accommodation
+- Gender-based allocation
+- Priority based on entrance examination rank (lower rank has higher priority)
+- Waiting lists for students exceeding dormitory capacity
+- Recalculable allocation without duplicate entries
+
+### Sections and Reports
+
 - Grouping confirmed students into sections
-- Sorting students by rank
+- Sorting students by entrance examination rank
 - Major reports, including confirmed student count, average rank, and best rank
-- Exception-based error handling
-- Console-based user interface
 
-## Phase 1 Design Constraints
+### Object-Oriented Design and Error Handling
 
-The Phase 1 implementation uses the required basic object-oriented programming concepts, including classes, encapsulation, constructors, const member functions, static members, enumerations, operator overloading, and exception handling.
-
-The following topics are outside the scope of Phase 1 and are not implemented in this version:
-
+- Classes and encapsulation
+- Constructors and copy constructors
+- Operator overloading
 - Inheritance and polymorphism
-- Dynamic memory allocation using `new` and `delete`
-- Templates
-- Qt or graphical user interfaces
-- File-based data storage
+- Dynamic memory allocation and management
+- Deep copying and copy assignment
+- Exception-based error handling
+- Typed university errors
+
+### User Interface
+
+- Console-based menu
+- Input validation and error handling
+- Student registration, document management, admission operations, reports, and dormitory allocation
 
 ## Repository Structure
 
 ```text
 SRTTU_Intake_405/
-├── console/
-│   └── main.cpp
-├── core/
-│   ├── Major.h
-│   ├── Major.cpp
-│   ├── Section.h
-│   ├── Section.cpp
-│   ├── Student.h
-│   ├── Student.cpp
-│   ├── UniversityError.h
-│   ├── UniversityError.cpp
-│   ├── UniversitySystem.h
-│   └── UniversitySystem.cpp
-├── data/
-├── docs/
-├── gui/
-├── .gitignore
-└── README.md
+|-- console/
+|   `-- main.cpp
+|-- core/
+|   |-- Person.h
+|   |-- Person.cpp
+|   |-- Employee.h
+|   |-- Employee.cpp
+|   |-- Student.h
+|   |-- Student.cpp
+|   |-- Document.h
+|   |-- Document.cpp
+|   |-- NationalCard.h
+|   |-- NationalCard.cpp
+|   |-- Diploma.h
+|   |-- Diploma.cpp
+|   |-- Major.h
+|   |-- Major.cpp
+|   |-- Section.h
+|   |-- Section.cpp
+|   |-- Dormitory.h
+|   |-- Dormitory.cpp
+|   |-- UniversityError.h
+|   |-- UniversityError.cpp
+|   |-- UniversitySystem.h
+|   `-- UniversitySystem.cpp
+|-- data/
+|-- docs/
+|-- gui/
+|-- .gitignore
+`-- README.md
 ```
 
 ## Build and Run
 
 Make sure a C++ compiler with C++11 support, such as `g++`, is installed and available in your terminal.
 
-Run the following command from the repository root directory to compile the project:
+Run the following command from the repository root directory to compile the console application:
 
 ```bash
-g++ -std=c++11 -Wall -Wextra -pedantic -Icore console/main.cpp core/Student.cpp core/Major.cpp core/Section.cpp core/UniversityError.cpp core/UniversitySystem.cpp -o SRTTU_Intake
+g++ -std=c++11 -Wall -Wextra -pedantic -Icore console/main.cpp core/Student.cpp core/Person.cpp core/Document.cpp core/NationalCard.cpp core/Diploma.cpp core/Major.cpp core/Section.cpp core/UniversityError.cpp core/UniversitySystem.cpp core/Dormitory.cpp -o SRTTU_Intake
 ```
 
 On Windows, run:
@@ -98,23 +140,28 @@ On Linux or macOS, run:
 
 ### Mohammad Shahpasand
 
-Responsible for the data model:
+Responsible for the data model and related implementation:
 
 - `Student`
 - `Major`
 - `Section`
-- Related operator overloading
+- Related document and data model components
+- Operator overloading
 - Independent testing of the data model
 
 ### Farzad Hatami
 
-Responsible for system management and console interface:
+Responsible for system management and console integration:
 
+- `Person` and `Employee`
+- `Document`, `NationalCard`, and `Diploma` integration
 - `UniversityError`
 - `UniversitySystem`
-- Registration validation
+- Student registration and validation
 - Student confirmation and rejection
 - Student ID generation
+- Dynamic student storage and deep copying
+- Dormitory allocation
 - Section grouping and major reports
 - `main.cpp` and console menu
 
@@ -127,11 +174,13 @@ Responsible for system management and console interface:
 
 ## Documentation
 
-The `docs/` directory contains the project's UML class diagram and related documentation.
+The `docs/` directory is intended for the project's UML class diagram and related documentation.
 
 ## Version Control
 
-Git and GitHub are used to manage the source code and development history. Work is organized through feature branches and commits.
+Git and GitHub are used to manage the source code and development history.
+
+Development work is organized through feature branches and meaningful commits. Changes are integrated into the main branch through pull requests.
 
 ---
 

@@ -6,6 +6,7 @@
 #include "Student.h"
 #include "Major.h"
 #include "Section.h"
+#include "Dormitory.h"
 #include "UniversityError.h"
 
 class UniversitySystem {
@@ -24,7 +25,8 @@ public:
         Gender gender,
         const std::string& phone,
         int rank,
-        int majorCode
+        int majorCode,
+        bool wantsDorm = false
     );
 
     // Student document registration
@@ -54,6 +56,12 @@ public:
     // Section grouping
     int buildSections(Section sections[MAX_SECTIONS]) const;
 
+    // Dormitory allocation
+    void allocateDormitories();
+
+    const Dormitory& getBoysDormitory() const;
+    const Dormitory& getGirlsDormitory() const;
+
     // Major reports
     int getConfirmedCount(int majorCode) const;
     double getAverageRank(int majorCode) const;
@@ -67,6 +75,9 @@ private:
     static constexpr int MAJOR_COUNT = 3;
 
     Major majors[MAJOR_COUNT];
+
+    Dormitory boysDormitory;
+    Dormitory girlsDormitory;
 
     Student* students;
     int studentCount;
